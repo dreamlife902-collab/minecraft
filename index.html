@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minecraft UZ</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+ 
+  * { margin: 0; padding: 0; box-sizing: border-box; image-rendering: pixelated; }
+ 
+  body {
+    background: #000;
+    font-family: 'Press Start 2P', monospace;
+    overflow: hidden;
+    width: 100vw; height: 100vh;
+  }
+ 
+  /* ========== MENU ========== */
+  #menu {
+    position: fixed; inset: 0;
+    background: linear-gradient(180deg, #87CEEB 0%, #87CEEB 60%, #5D8A3C 60%, #5D8A3C 75%, #8B6914 75%);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    z-index: 100;
+  }
+ 
+  .menu-title {
+    font-size: clamp(18px, 3vw, 36px);
+    color: #fff;
+    text-shadow: 4px 4px 0 #555, -2px -2px 0 #888;
+    margin-bottom: 10px;
+    letter-spacing: 2px;
+    animation: titleFloat 2s ease-in-out infinite;
+  }
+ 
+  .menu-subtitle {
+    font-size: clamp(8px, 1.2vw, 12px);
+    color: #FFD700;
+    text-shadow: 2px 2px 0 #333;
+    margin-bottom: 50px;
+  }
+ 
+  @keyframes titleFloat {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+ 
+  .menu-btn {
+    display: block; width: 280px;
+    padding: 14px 20px;
+    background: #8B8B8B;
+    border: 3px solid;
+    border-color: #fff #555 #555 #fff;
+    color: #fff;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    margin: 8px;
+    text-align: center;
+    transition: all 0.1s;
+    text-shadow: 2px 2px 0 #333;
+  }
+ 
+  .menu-btn:hover {
+    background: #AAB;
+    transform: scale(1.03);
+  }
+ 
+  .menu-btn:active {
+    border-color: #555 #fff #fff #555;
+    transform: scale(0.98);
+  }
+ 
+  .menu-btn.primary { background: #4A7C4A; }
+  .menu-btn.primary:hover { background: #5A9C5A; }
+ 
+  .menu-decorations {
+    position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+  }
+ 
+  .pixel-cloud {
+    position: absolute;
+    background: white;
+    animation: cloudMove linear infinite;
+  }
+ 
+  @keyframes cloudMove {
+    from { transform: translateX(-200px); }
+    to { transform: translateX(110vw); }
+  }
+ 
+  .menu-trees { position: absolute; bottom: 25%; left: 0; right: 0; display: flex; gap: 0; }
+ 
+  /* ========== GAME ========== */
+  #game {
+    display: none;
+    position: fixed; inset: 0;
+    background: #87CEEB;
+    overflow: hidden;
+  }
+ 
+  #sky {
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 60%;
+    background: linear-gradient(180deg, #87CEEB 0%, #B0D4F1 100%);
+  }
+ 
+  #sun {
+    position: absolute;
+    width: 50px; height: 50px;
+    background: #FFD700;
+    top: 30px; left: 80px;
+    box-shadow: 0 0 0 8px #FFF8A0, 0 0 0 14px rgba(255,220,0,0.3);
+    animation: sunPulse 4s ease-in-out infinite;
+  }
+ 
+  @keyframes sunPulse {
+    0%,100% { box-shadow: 0 0 0 8px #FFF8A0, 0 0 0 14px rgba(255,220,0,0.3); }
+    50% { box-shadow: 0 0 0 12px #FFF8A0, 0 0 0 22px rgba(255,220,0,0.3); }
+  }
+ 
+  #world {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 45%;
+  }
+ 
+  #ground-layer {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 100%;
+  }
+ 
+  /* ========== HUD ========== */
+  #hud {
+    position: fixed; top: 0; left: 0; right: 0;
+    padding: 12px 16px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    z-index: 50; pointer-events: none;
+  }
+ 
+  .hud-panel {
+    background: rgba(0,0,0,0.6);
+    border: 2px solid rgba(255,255,255,0.2);
+    padding: 8px 12px;
+  }
+ 
+  .hud-label {
+    font-size: 7px; color: #aaa;
+    margin-bottom: 5px; display: block;
+  }
+ 
+  .health-bar {
+    display: flex; gap: 3px;
+  }
+ 
+  .heart {
+    width: 16px; height: 16px;
+    background: #E74C3C;
+    clip-path: polygon(50% 90%, 10% 40%, 0% 25%, 10% 10%, 30% 5%, 50% 20%, 70% 5%, 90% 10%, 100% 25%, 90% 40%);
+    transition: all 0.3s;
+  }
+ 
+  .heart.empty { background: #555; }
+  .heart.damaged { animation: heartDamage 0.3s ease; }
+ 
+  @keyframes heartDamage {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.4); background: #fff; }
+    100% { transform: scale(1); }
+  }
+ 
+  .score-display {
+    font-size: 9px; color: #FFD700;
+    text-shadow: 1px 1px 0 #333;
+  }
+ 
+  .level-display {
+    font-size: 8px; color: #7EC8E3;
+  }
+ 
+  /* ========== PLAYER ========== */
+  #player {
+    position: absolute;
+    bottom: 0;
+    left: 40%;
+    z-index: 20;
+    transition: left 0.05s;
+  }
+ 
+  .player-sprite {
+    display: grid;
+    width: 40px; height: 64px;
+    position: relative;
+  }
+ 
+  .player-head {
+    width: 32px; height: 32px;
+    background: #F4A261;
+    border: 2px solid #222;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+  }
+ 
+  .player-eyes {
+    position: absolute; top: 8px;
+    display: flex; gap: 6px; left: 50%; transform: translateX(-50%);
+  }
+ 
+  .player-eye {
+    width: 6px; height: 6px;
+    background: #222;
+  }
+ 
+  .player-body {
+    width: 32px; height: 24px;
+    background: #3498DB;
+    border: 2px solid #222;
+    margin: 0 auto;
+    position: relative;
+  }
+ 
+  .player-legs {
+    width: 32px; height: 20px;
+    display: flex;
+    margin: 0 auto;
+  }
+ 
+  .player-leg {
+    width: 14px; height: 20px;
+    background: #2C3E50;
+    border: 2px solid #222;
+    margin: 0 1px;
+    animation: legWalk 0.4s linear infinite paused;
+  }
+ 
+  .player-leg.right { animation-delay: 0.2s; }
+ 
+  .walking .player-leg { animation-play-state: running; }
+ 
+  @keyframes legWalk {
+    0%,100% { transform: rotate(0deg); transform-origin: top center; }
+    25% { transform: rotate(20deg); transform-origin: top center; }
+    75% { transform: rotate(-20deg); transform-origin: top center; }
+  }
+ 
+  /* ========== ENTITIES ========== */
+  .entity {
+    position: absolute;
+    bottom: 0;
+    z-index: 15;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+ 
+  .entity:hover { transform: scale(1.1); }
+ 
+  /* ZOMBIE */
+  .zombie { color: #2ECC71; }
+ 
+  .zombie-head {
+    width: 28px; height: 28px;
+    background: #27AE60;
+    border: 2px solid #1A7A3F;
+    margin: 0 auto;
+    position: relative;
+  }
+ 
+  .zombie-eyes {
+    position: absolute; top: 6px;
+    display: flex; gap: 5px; left: 50%; transform: translateX(-50%);
+  }
+ 
+  .zombie-eye {
+    width: 5px; height: 5px;
+    background: #FF0000;
+  }
+ 
+  .zombie-mouth {
+    width: 14px; height: 3px;
+    background: #8B0000;
+    position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%);
+  }
+ 
+  .zombie-body {
+    width: 26px; height: 22px;
+    background: #1F6B3B;
+    border: 2px solid #144A29;
+    margin: 0 auto;
+    position: relative;
+  }
+ 
+  .zombie-arms {
+    position: absolute; top: 4px; left: -10px; right: -10px;
+    display: flex; justify-content: space-between;
+    pointer-events: none;
+  }
+ 
+  .zombie-arm {
+    width: 10px; height: 18px;
+    background: #1F6B3B;
+    border: 2px solid #144A29;
+    transform: rotate(-30deg);
+  }
+ 
+  .zombie-arm.right { transform: rotate(30deg); }
+ 
+  .zombie-legs {
+    width: 26px; height: 18px;
+    display: flex;
+    margin: 0 auto;
+  }
+ 
+  .zombie-leg {
+    width: 11px; height: 18px;
+    background: #0F3D22;
+    border: 2px solid #0A2716;
+    margin: 0 1px;
+    animation: legWalk 0.5s linear infinite;
+  }
+ 
+  .zombie-leg.right { animation-delay: 0.25s; }
+ 
+  /* COW */
+  .cow-body-main {
+    width: 50px; height: 30px;
+    background: #F5F5F5;
+    border: 2px solid #222;
+    position: relative;
+    margin: 0 auto;
+  }
+ 
+  .cow-spot {
+    position: absolute;
+    background: #222;
+    border-radius: 50%;
+  }
+ 
+  .cow-head {
+    width: 26px; height: 22px;
+    background: #F5F5F5;
+    border: 2px solid #222;
+    position: absolute;
+    right: -24px; top: 2px;
+    display: flex; align-items: center; justify-content: center;
+  }
+ 
+  .cow-nose {
+    width: 12px; height: 8px;
+    background: #FFB6C1;
+    border: 1px solid #999;
+    position: absolute; right: 2px; bottom: 4px;
+    display: flex; gap: 3px; align-items: center; justify-content: center;
+  }
+ 
+  .cow-nostril { width: 3px; height: 3px; background: #666; border-radius: 50%; }
+ 
+  .cow-eye { width: 5px; height: 5px; background: #222; position: absolute; top: 4px; left: 5px; }
+ 
+  .cow-legs-wrap {
+    display: flex; gap: 5px;
+    width: 50px; margin: 0 auto;
+  }
+ 
+  .cow-leg {
+    width: 10px; height: 18px;
+    background: #DDD;
+    border: 2px solid #222;
+    animation: cowWalk 0.6s linear infinite;
+  }
+ 
+  .cow-leg:nth-child(2) { animation-delay: 0.3s; }
+  .cow-leg:nth-child(3) { animation-delay: 0.15s; }
+  .cow-leg:nth-child(4) { animation-delay: 0.45s; }
+ 
+  @keyframes cowWalk {
+    0%,100% { transform: rotate(0deg); transform-origin: top center; }
+    50% { transform: rotate(15deg); transform-origin: top center; }
+  }
+ 
+  /* PIG */
+  .pig-body {
+    width: 44px; height: 26px;
+    background: #FFB6C1;
+    border: 2px solid #D47FA6;
+    position: relative;
+    margin: 0 auto;
+  }
+ 
+  .pig-head {
+    width: 28px; height: 24px;
+    background: #FFB6C1;
+    border: 2px solid #D47FA6;
+    position: absolute; right: -26px; top: 0;
+  }
+ 
+  .pig-snout {
+    width: 16px; height: 10px;
+    background: #FF9EB5;
+    border: 1px solid #D47FA6;
+    border-radius: 4px;
+    position: absolute; bottom: 3px; right: 3px;
+    display: flex; gap: 4px; align-items: center; justify-content: center;
+  }
+ 
+  .pig-nostril { width: 4px; height: 4px; background: #B05070; border-radius: 50%; }
+  .pig-eye { width: 5px; height: 5px; background: #222; position: absolute; top: 4px; left: 5px; }
+ 
+  .pig-legs-wrap {
+    display: flex; gap: 4px;
+    width: 44px; margin: 0 auto;
+  }
+ 
+  .pig-leg {
+    width: 9px; height: 14px;
+    background: #FFB6C1;
+    border: 2px solid #D47FA6;
+    animation: cowWalk 0.5s linear infinite;
+  }
+ 
+  .pig-leg:nth-child(2) { animation-delay: 0.25s; }
+  .pig-leg:nth-child(3) { animation-delay: 0.1s; }
+  .pig-leg:nth-child(4) { animation-delay: 0.35s; }
+ 
+  /* CHICKEN */
+  .chicken-body {
+    width: 26px; height: 20px;
+    background: #FFF;
+    border: 2px solid #DDD;
+    position: relative;
+    margin: 0 auto;
+  }
+ 
+  .chicken-head {
+    width: 18px; height: 16px;
+    background: #FFF;
+    border: 2px solid #DDD;
+    position: absolute; right: -16px; top: -4px;
+  }
+ 
+  .chicken-beak {
+    width: 7px; height: 5px;
+    background: #FFA500;
+    border: 1px solid #CC7A00;
+    position: absolute; right: -5px; top: 50%; transform: translateY(-50%);
+  }
+ 
+  .chicken-eye { width: 4px; height: 4px; background: #222; position: absolute; top: 3px; left: 3px; }
+  .chicken-comb { width: 6px; height: 8px; background: #E74C3C; position: absolute; top: -8px; left: 50%; transform: translateX(-50%); }
+ 
+  .chicken-legs-wrap {
+    display: flex; gap: 6px;
+    width: 26px; margin: 0 auto;
+  }
+ 
+  .chicken-leg {
+    width: 5px; height: 10px;
+    background: #FFA500;
+    border: 1px solid #CC7A00;
+    animation: cowWalk 0.4s linear infinite;
+  }
+ 
+  .chicken-leg:nth-child(2) { animation-delay: 0.2s; }
+ 
+  /* ========== BLOCKS ========== */
+  .block {
+    position: absolute;
+    width: 40px; height: 40px;
+    border: 2px solid rgba(0,0,0,0.4);
+    cursor: crosshair;
+    z-index: 10;
+  }
+ 
+  .block:hover { border-color: #FFD700; filter: brightness(1.2); }
+  .block:active { transform: scale(0.92); }
+ 
+  .block.grass { background: #5D8A3C; }
+  .block.dirt { background: #8B6914; }
+  .block.stone { background: #888; }
+  .block.wood { background: #A0522D; }
+  .block.leaves { background: #228B22; }
+  .block.sand { background: #F4D03F; }
+  .block.water { background: #3498DB; opacity: 0.7; }
+  .block.diamond { background: linear-gradient(135deg, #7ECBFF, #00BFFF, #7ECBFF); }
+ 
+  /* TREES */
+  .tree {
+    position: absolute;
+    bottom: 0;
+    z-index: 8;
+  }
+ 
+  .tree-trunk {
+    width: 20px; height: 60px;
+    background: #795548;
+    border: 2px solid #4E342E;
+    margin: 0 auto;
+  }
+ 
+  .tree-leaves {
+    width: 70px; height: 60px;
+    background: #2E7D32;
+    border: 3px solid #1B5E20;
+    position: absolute;
+    bottom: 55px;
+    left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; justify-content: center;
+    color: #1B5E20;
+    font-size: 8px;
+  }
+ 
+  /* ========== DAMAGE FLASH ========== */
+  #damage-overlay {
+    position: fixed; inset: 0;
+    background: rgba(255,0,0,0.35);
+    pointer-events: none;
+    z-index: 200;
+    opacity: 0;
+    transition: opacity 0.1s;
+  }
+ 
+  /* ========== NOTIFICATIONS ========== */
+  #notif {
+    position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,0.8);
+    color: #FFD700;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    padding: 10px 16px;
+    border: 2px solid #FFD700;
+    z-index: 300;
+    opacity: 0;
+    transition: opacity 0.3s;
+    text-align: center;
+    white-space: nowrap;
+  }
+ 
+  /* ========== GAME OVER ========== */
+  #gameover {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 400;
+    flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 20px;
+  }
+ 
+  .go-title {
+    font-size: clamp(20px, 4vw, 40px);
+    color: #E74C3C;
+    text-shadow: 3px 3px 0 #8B0000;
+    animation: titleFloat 1.5s ease-in-out infinite;
+  }
+ 
+  .go-score { font-size: 12px; color: #FFD700; }
+ 
+  /* ========== HOTBAR ========== */
+  #hotbar {
+    position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 4px;
+    z-index: 50;
+  }
+ 
+  .hotbar-slot {
+    width: 48px; height: 48px;
+    background: rgba(0,0,0,0.6);
+    border: 3px solid rgba(200,200,200,0.5);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    cursor: pointer;
+    transition: border-color 0.1s;
+  }
+ 
+  .hotbar-slot.active { border-color: #FFD700; }
+  .hotbar-slot:hover { border-color: #fff; }
+ 
+  /* ========== INSTRUCTIONS ========== */
+  #instructions {
+    position: fixed; bottom: 70px; right: 12px;
+    background: rgba(0,0,0,0.7);
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 10px 12px;
+    font-size: 7px; color: #ccc;
+    line-height: 2;
+    z-index: 50; pointer-events: none;
+  }
+ 
+  /* PARTICLES */
+  .particle {
+    position: absolute;
+    width: 8px; height: 8px;
+    pointer-events: none;
+    z-index: 100;
+    animation: particleFly 0.6s ease-out forwards;
+  }
+ 
+  @keyframes particleFly {
+    from { opacity: 1; transform: translate(0,0) scale(1); }
+    to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0); }
+  }
+</style>
+</head>
+<body>
+ 
+<!-- MENU -->
+<div id="menu">
+  <div class="menu-decorations" id="decorations"></div>
+  <div class="menu-title">⛏ MINECRAFT UZ</div>
+  <div class="menu-subtitle">Piksel dunyosiga xush kelibsiz!</div>
+  <button class="menu-btn primary" onclick="startGame()">▶ O'YINNI BOSHLASH</button>
+  <button class="menu-btn" onclick="showControls()">🎮 BOSHQARUV</button>
+  <button class="menu-btn" onclick="showAbout()">ℹ HAQIDA</button>
+</div>
+ 
+<!-- DAMAGE OVERLAY -->
+<div id="damage-overlay"></div>
+ 
+<!-- NOTIFICATION -->
+<div id="notif"></div>
+ 
+<!-- GAME -->
+<div id="game">
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-panel">
+      <span class="hud-label">❤ HAYOT</span>
+      <div class="health-bar" id="hearts"></div>
+    </div>
+    <div class="hud-panel" style="text-align:center">
+      <span class="hud-label">⚔ BALL</span>
+      <div class="score-display" id="scoreDisplay">0</div>
+    </div>
+    <div class="hud-panel" style="text-align:right">
+      <span class="hud-label">🌟 DARAJA</span>
+      <div class="level-display" id="levelDisplay">1-DARAJA</div>
+    </div>
+  </div>
+ 
+  <!-- HOTBAR -->
+  <div id="hotbar">
+    <div class="hotbar-slot active" title="Bolta">⛏</div>
+    <div class="hotbar-slot" title="Qilich">⚔</div>
+    <div class="hotbar-slot" title="Kamon">🏹</div>
+    <div class="hotbar-slot" title="Oziq-ovqat">🍖</div>
+    <div class="hotbar-slot" title="Blok">🧱</div>
+    <div class="hotbar-slot" title="Ko'prik">🪵</div>
+    <div class="hotbar-slot" title="Sehrli tayoq">🪄</div>
+    <div class="hotbar-slot" title="Qalqon">🛡</div>
+    <div class="hotbar-slot" title="Elmas">💎</div>
+  </div>
+ 
+  <!-- INSTRUCTIONS -->
+  <div id="instructions">
+    ← → : Harakat<br>
+    SPACE : Sakrash<br>
+    LKM : Urish<br>
+    F : O't-o'simliklar<br>
+    ESC : Menyu
+  </div>
+ 
+  <!-- SKY + SUN -->
+  <div id="sky">
+    <div id="sun"></div>
+  </div>
+ 
+  <!-- WORLD -->
+  <div id="world">
+    <canvas id="ground-layer" style="position:absolute;bottom:0;left:0;width:100%;height:100%;"></canvas>
+  </div>
+ 
+  <!-- PLAYER -->
+  <div id="player">
+    <div class="player-sprite" id="playerSprite">
+      <div class="player-head">
+        <div class="player-eyes">
+          <div class="player-eye"></div>
+          <div class="player-eye"></div>
+        </div>
+      </div>
+      <div class="player-body"></div>
+      <div class="player-legs">
+        <div class="player-leg left"></div>
+        <div class="player-leg right"></div>
+      </div>
+    </div>
+  </div>
+</div>
+ 
+<!-- GAME OVER -->
+<div id="gameover">
+  <div class="go-title">☠ O'YIN TUGADI</div>
+  <div class="go-score" id="finalScore">BALL: 0</div>
+  <button class="menu-btn primary" onclick="restartGame()" style="pointer-events:all">🔄 QAYTA O'YNASH</button>
+  <button class="menu-btn" onclick="goMenu()" style="pointer-events:all">🏠 MENYU</button>
+</div>
+ 
+<script>
+// =====================
+// STATE
+// =====================
+let gameRunning = false;
+let score = 0;
+let health = 10;
+let maxHealth = 10;
+let level = 1;
+let playerX = 40;
+let playerY = 0;
+let playerVY = 0;
+let isJumping = false;
+let isWalking = false;
+let facingRight = true;
+let entities = [];
+let spawnTimer = 0;
+let frameId;
+let keys = {};
+let hotbarActive = 0;
+ 
+const GROUND = 0;
+const GRAVITY = 0.6;
+const JUMP_FORCE = -14;
+const MOVE_SPEED = 3;
+const ENTITY_TYPES = ['zombie','cow','pig','chicken'];
+ 
+// =====================
+// MENU DECORATION
+// =====================
+function buildMenuDecor() {
+  const dec = document.getElementById('decorations');
+  // Clouds
+  for (let i = 0; i < 4; i++) {
+    const cloud = document.createElement('div');
+    cloud.className = 'pixel-cloud';
+    const h = 18 + Math.random()*14;
+    const w = 80 + Math.random()*120;
+    cloud.style.cssText = `width:${w}px;height:${h}px;top:${5+Math.random()*25}%;
+      animation-duration:${18+Math.random()*20}s;
+      animation-delay:-${Math.random()*20}s;
+      border-radius:4px;opacity:0.9;`;
+    dec.appendChild(cloud);
+  }
+  // Pixel trees at bottom
+  const treeLine = document.createElement('div');
+  treeLine.style.cssText = 'position:absolute;bottom:25%;left:0;right:0;display:flex;gap:0;pointer-events:none;';
+  for (let i = 0; i < 18; i++) {
+    const tr = document.createElement('div');
+    const h = 40 + Math.random()*30;
+    tr.style.cssText = `width:${3+Math.random()*3}%;background:#2E7D32;height:${h}px;align-self:flex-end;border:2px solid #1B5E20;`;
+    treeLine.appendChild(tr);
+  }
+  dec.appendChild(treeLine);
+}
+buildMenuDecor();
+ 
+// =====================
+// HOTBAR
+// =====================
+document.querySelectorAll('.hotbar-slot').forEach((s,i) => {
+  s.addEventListener('click', () => {
+    document.querySelectorAll('.hotbar-slot').forEach(x => x.classList.remove('active'));
+    s.classList.add('active');
+    hotbarActive = i;
+  });
+});
+ 
+// =====================
+// GAME START
+// =====================
+function startGame() {
+  document.getElementById('menu').style.display = 'none';
+  document.getElementById('game').style.display = 'block';
+  document.getElementById('gameover').style.display = 'none';
+  score = 0; health = 10; level = 1; playerX = 40;
+  entities = []; spawnTimer = 0;
+  gameRunning = true;
+  updateHUD();
+  buildWorld();
+  spawnInitialEntities();
+  gameLoop();
+}
+ 
+function showControls() {
+  showNotif('← → Harakat | SPACE Sakrash | LKM Urish!', 3000);
+}
+function showAbout() {
+  showNotif('Minecraft UZ - Piksel dunyosi! v1.0', 3000);
+}
+ 
+// =====================
+// WORLD BUILDING
+// =====================
+function buildWorld() {
+  const world = document.getElementById('world');
+  world.querySelectorAll('.block,.tree').forEach(e => e.remove());
+  const W = window.innerWidth;
+  const worldH = world.offsetHeight;
+ 
+  // Ground blocks
+  const blockSize = 40;
+  const cols = Math.ceil(W / blockSize) + 2;
+  for (let c = 0; c < cols; c++) {
+    // Grass
+    const g = makeBlock('grass', c * blockSize - 20, worldH - blockSize);
+    world.appendChild(g);
+    // Dirt
+    for (let r = 1; r < 3; r++) {
+      const d = makeBlock('dirt', c * blockSize - 20, worldH - blockSize - r*blockSize);
+      world.appendChild(d);
+    }
+  }
+ 
+  // Scattered blocks
+  const extras = [
+    {type:'stone', x:200, y:worldH-120},
+    {type:'diamond', x:600, y:worldH-120},
+    {type:'sand', x:900, y:worldH-80},
+    {type:'wood', x:1100, y:worldH-120},
+    {type:'stone', x:1400, y:worldH-160},
+    {type:'sand', x:W*0.6, y:worldH-80},
+  ];
+  extras.forEach(({type,x,y}) => {
+    world.appendChild(makeBlock(type, x, y));
+  });
+ 
+  // Trees
+  const treePositions = [150, 350, 650, 900, 1200, W*0.4, W*0.7];
+  treePositions.forEach(tx => {
+    if (tx < W - 80) world.appendChild(makeTree(tx));
+  });
+}
+ 
+function makeBlock(type, x, y) {
+  const b = document.createElement('div');
+  b.className = `block ${type}`;
+  b.style.cssText = `left:${x}px;bottom:${window.innerHeight-y-document.getElementById('world').getBoundingClientRect().top-40}px;`;
+  b.addEventListener('click', () => hitBlock(b, type));
+  return b;
+}
+ 
+function makeTree(x) {
+  const t = document.createElement('div');
+  t.className = 'tree';
+  t.style.cssText = `left:${x}px;`;
+  t.innerHTML = `<div class="tree-leaves"></div><div class="tree-trunk"></div>`;
+  return t;
+}
+ 
+// =====================
+// ENTITIES
+// =====================
+function spawnInitialEntities() {
+  const W = window.innerWidth;
+  spawnEntity('zombie', W*0.7);
+  spawnEntity('cow', W*0.5);
+  spawnEntity('pig', W*0.6);
+  spawnEntity('chicken', W*0.8);
+}
+ 
+function spawnEntity(type, x) {
+  const world = document.getElementById('world');
+  const el = document.createElement('div');
+  el.className = 'entity';
+  el.dataset.type = type;
+  el.dataset.hp = type === 'zombie' ? 3 : 2;
+  el.dataset.maxHp = el.dataset.hp;
+  el.dataset.vx = (Math.random() > 0.5 ? 1 : -1) * (type === 'zombie' ? 1.2 : 0.8);
+  el.style.left = x + 'px';
+  el.innerHTML = buildEntityHTML(type);
+  el.addEventListener('click', (e) => {
+    e.stopPropagation();
+    attackEntity(el);
+  });
+  world.appendChild(el);
+ 
+  entities.push({ el, type, x, vx: parseFloat(el.dataset.vx), hp: parseInt(el.dataset.hp) });
+}
+ 
+function buildEntityHTML(type) {
+  switch(type) {
+    case 'zombie': return `
+      <div class="zombie-head">
+        <div class="zombie-eyes"><div class="zombie-eye"></div><div class="zombie-eye"></div></div>
+        <div class="zombie-mouth"></div>
+      </div>
+      <div class="zombie-body">
+        <div class="zombie-arms">
+          <div class="zombie-arm"></div>
+          <div class="zombie-arm right"></div>
+        </div>
+      </div>
+      <div class="zombie-legs">
+        <div class="zombie-leg"></div>
+        <div class="zombie-leg right"></div>
+      </div>`;
+    case 'cow': return `
+      <div class="cow-body-main">
+        <div class="cow-spot" style="width:12px;height:10px;top:5px;left:8px;"></div>
+        <div class="cow-spot" style="width:8px;height:7px;top:14px;left:25px;"></div>
+        <div class="cow-head">
+          <div class="cow-eye"></div>
+          <div class="cow-nose"><div class="cow-nostril"></div><div class="cow-nostril"></div></div>
+        </div>
+      </div>
+      <div class="cow-legs-wrap">
+        <div class="cow-leg"></div><div class="cow-leg"></div>
+        <div class="cow-leg"></div><div class="cow-leg"></div>
+      </div>`;
+    case 'pig': return `
+      <div class="pig-body">
+        <div class="pig-head">
+          <div class="pig-eye"></div>
+          <div class="pig-snout"><div class="pig-nostril"></div><div class="pig-nostril"></div></div>
+        </div>
+      </div>
+      <div class="pig-legs-wrap">
+        <div class="pig-leg"></div><div class="pig-leg"></div>
+        <div class="pig-leg"></div><div class="pig-leg"></div>
+      </div>`;
+    case 'chicken': return `
+      <div class="chicken-body">
+        <div class="chicken-head">
+          <div class="chicken-comb"></div>
+          <div class="chicken-eye"></div>
+          <div class="chicken-beak"></div>
+        </div>
+      </div>
+      <div class="chicken-legs-wrap">
+        <div class="chicken-leg"></div><div class="chicken-leg"></div>
+      </div>`;
+  }
+}
+ 
+// =====================
+// ATTACK
+// =====================
+function attackEntity(el) {
+  if (!gameRunning) return;
+  let hp = parseInt(el.dataset.hp) - 1;
+  el.dataset.hp = hp;
+ 
+  // Hit effect
+  el.style.filter = 'brightness(3)';
+  setTimeout(() => el.style.filter = '', 150);
+  spawnParticles(parseInt(el.style.left), 100, el.dataset.type === 'zombie' ? '#2ECC71' : '#FFB6C1');
+ 
+  if (hp <= 0) {
+    // Kill
+    const type = el.dataset.type;
+    const pts = type === 'zombie' ? 15 : 5;
+    score += pts;
+    updateHUD();
+    showNotif(type === 'zombie' ? `🗡 Zombie o'ldirildi! +${pts}` : `🥩 +${pts} ball!`, 1200);
+ 
+    // Remove from entities array
+    entities = entities.filter(e => e.el !== el);
+    spawnParticles(parseInt(el.style.left), 80, '#FFD700');
+ 
+    el.style.animation = 'particleFly 0.4s forwards';
+    setTimeout(() => el.remove(), 400);
+ 
+    if (level < 5 && score >= level * 50) {
+      level++;
+      updateHUD();
+      showNotif(`🌟 ${level}-DARAJA! Zombilar kuchliroq!`, 2000);
+    }
+  } else {
+    // Stagger
+    el.style.transform = 'translateX(10px)';
+    setTimeout(() => el.style.transform = '', 150);
+  }
+}
+ 
+function hitBlock(el, type) {
+  if (!gameRunning) return;
+  const pts = {grass:1, dirt:1, stone:3, wood:2, leaves:1, sand:1, diamond:20}[type] || 1;
+  score += pts;
+  updateHUD();
+  if (type === 'diamond') showNotif('💎 Elmas topildi! +20 ball!', 2000);
+  spawnParticles(parseInt(el.style.left)+20, parseInt(el.style.bottom)+20, getBlockColor(type));
+  el.style.filter = 'brightness(2)';
+  setTimeout(() => {
+    el.style.filter = '';
+    if (Math.random() > 0.4) el.remove();
+  }, 200);
+}
+ 
+function getBlockColor(t) {
+  return {grass:'#5D8A3C',dirt:'#8B6914',stone:'#888',wood:'#A0522D',diamond:'#7ECBFF',sand:'#F4D03F'}[t] || '#aaa';
+}
+ 
+// =====================
+// PARTICLES
+// =====================
+function spawnParticles(x, y, color) {
+  const world = document.getElementById('world');
+  for (let i = 0; i < 6; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const dx = (Math.random()-0.5)*80;
+    const dy = -(20+Math.random()*60);
+    p.style.cssText = `left:${x}px;bottom:${y}px;background:${color};
+      --dx:${dx}px;--dy:${dy}px;`;
+    world.appendChild(p);
+    setTimeout(() => p.remove(), 650);
+  }
+}
+ 
+// =====================
+// GAME LOOP
+// =====================
+function gameLoop() {
+  if (!gameRunning) return;
+ 
+  handleInput();
+  updateEntities();
+  spawnTimer++;
+  if (spawnTimer > Math.max(120 - level*15, 40)) {
+    const W = window.innerWidth;
+    const type = Math.random() < (0.3 + level*0.05) ? 'zombie' : ENTITY_TYPES[Math.floor(Math.random()*ENTITY_TYPES.length)];
+    const side = Math.random() > 0.5 ? -60 : W+60;
+    spawnEntity(type, side);
+    spawnTimer = 0;
+  }
+ 
+  frameId = requestAnimationFrame(gameLoop);
+}
+ 
+function handleInput() {
+  const player = document.getElementById('player');
+  const W = window.innerWidth;
+  let moving = false;
+ 
+  if (keys['ArrowLeft'] || keys['KeyA']) {
+    playerX = Math.max(0, playerX - MOVE_SPEED);
+    facingRight = false;
+    moving = true;
+  }
+  if (keys['ArrowRight'] || keys['KeyD']) {
+    playerX = Math.min(W - 44, playerX + MOVE_SPEED);
+    facingRight = true;
+    moving = true;
+  }
+  if ((keys['Space'] || keys['ArrowUp'] || keys['KeyW']) && !isJumping) {
+    playerVY = JUMP_FORCE;
+    isJumping = true;
+  }
+ 
+  // Gravity
+  playerVY += GRAVITY;
+  playerY -= playerVY;
+  if (playerY <= 0) { playerY = 0; playerVY = 0; isJumping = false; }
+ 
+  player.style.left = playerX + 'px';
+  player.style.bottom = playerY + 'px';
+  player.style.transform = facingRight ? '' : 'scaleX(-1)';
+ 
+  isWalking = moving;
+  const sprite = document.getElementById('playerSprite');
+  sprite.className = 'player-sprite' + (isWalking ? ' walking' : '');
+}
+ 
+function updateEntities() {
+  const W = window.innerWidth;
+  const playerCX = playerX + 20;
+ 
+  entities.forEach(ent => {
+    if (!ent.el.isConnected) return;
+    // Move
+    ent.x += ent.vx * (ent.type === 'zombie' ? 1 + level*0.15 : 0.7);
+    ent.el.style.left = ent.x + 'px';
+ 
+    // Flip sprite
+    ent.el.style.transform = ent.vx > 0 ? '' : 'scaleX(-1)';
+ 
+    // Bounce at edges
+    if (ent.x < -80 || ent.x > W + 80) {
+      if (ent.type !== 'zombie') {
+        ent.vx *= -1;
+        ent.x = ent.x < 0 ? -40 : W + 40;
+      } else {
+        // Zombie re-enters from other side
+        ent.x = ent.vx > 0 ? W + 80 : -80;
+      }
+    }
+ 
+    // Zombie chases player
+    if (ent.type === 'zombie') {
+      const distX = playerCX - (ent.x + 14);
+      if (Math.abs(distX) < 600) {
+        ent.vx = distX > 0 ? Math.abs(ent.vx) : -Math.abs(ent.vx);
+      }
+ 
+      // Zombie attacks player
+      if (Math.abs(distX) < 30 && !ent.attacked) {
+        ent.attacked = true;
+        takeDamage();
+        setTimeout(() => { ent.attacked = false; }, 1200);
+      }
+    }
+  });
+}
+ 
+// =====================
+// DAMAGE
+// =====================
+function takeDamage() {
+  if (health <= 0) return;
+  health--;
+  updateHUD();
+  flashDamage();
+  if (health <= 0) gameOver();
+}
+ 
+function flashDamage() {
+  const ov = document.getElementById('damage-overlay');
+  ov.style.opacity = '1';
+  setTimeout(() => ov.style.opacity = '0', 200);
+ 
+  // Shake hearts
+  document.querySelectorAll('.heart:not(.empty)').forEach((h,i) => {
+    setTimeout(() => h.classList.add('damaged'), i*30);
+    setTimeout(() => h.classList.remove('damaged'), i*30+300);
+  });
+}
+ 
+// =====================
+// HUD
+// =====================
+function updateHUD() {
+  document.getElementById('scoreDisplay').textContent = score;
+  document.getElementById('levelDisplay').textContent = `${level}-DARAJA`;
+ 
+  const hc = document.getElementById('hearts');
+  hc.innerHTML = '';
+  for (let i = 0; i < maxHealth; i++) {
+    const h = document.createElement('div');
+    h.className = 'heart' + (i >= health ? ' empty' : '');
+    hc.appendChild(h);
+  }
+}
+ 
+// =====================
+// NOTIFICATIONS
+// =====================
+function showNotif(msg, dur=1500) {
+  const n = document.getElementById('notif');
+  n.textContent = msg;
+  n.style.opacity = '1';
+  setTimeout(() => n.style.opacity = '0', dur);
+}
+ 
+// =====================
+// GAME OVER / RESTART
+// =====================
+function gameOver() {
+  gameRunning = false;
+  cancelAnimationFrame(frameId);
+  document.getElementById('finalScore').textContent = `BALL: ${score}  |  DARAJA: ${level}`;
+  document.getElementById('gameover').style.display = 'flex';
+}
+ 
+function restartGame() {
+  document.getElementById('gameover').style.display = 'none';
+  startGame();
+}
+ 
+function goMenu() {
+  gameRunning = false;
+  cancelAnimationFrame(frameId);
+  document.getElementById('gameover').style.display = 'none';
+  document.getElementById('game').style.display = 'none';
+  document.getElementById('menu').style.display = 'flex';
+}
+ 
+// =====================
+// INPUT
+// =====================
+document.addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (e.code === 'Escape' && gameRunning) {
+    gameRunning = false;
+    cancelAnimationFrame(frameId);
+    document.getElementById('game').style.display = 'none';
+    document.getElementById('menu').style.display = 'flex';
+  }
+  if (e.code === 'KeyF' && gameRunning) {
+    showNotif('🌱 O\'t ekildi!', 800);
+    score += 1;
+    updateHUD();
+  }
+  if (e.code === 'Digit1' || e.code === 'Numpad1') activateHotbar(0);
+  if (e.code === 'Digit2' || e.code === 'Numpad2') activateHotbar(1);
+  if (e.code === 'Digit3' || e.code === 'Numpad3') activateHotbar(2);
+  if (e.code === 'Digit4' || e.code === 'Numpad4') activateHotbar(3);
+  if (e.code === 'Digit5' || e.code === 'Numpad5') activateHotbar(4);
+  e.preventDefault && e.code === 'Space' && e.preventDefault();
+});
+ 
+document.addEventListener('keyup', e => { keys[e.code] = false; });
+ 
+function activateHotbar(i) {
+  document.querySelectorAll('.hotbar-slot').forEach((s,j) => s.classList.toggle('active', j===i));
+  hotbarActive = i;
+}
+ 
+// Mobile: swipe/tap
+let touchStartX = 0;
+document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+document.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  if (!gameRunning) return;
+  if (Math.abs(dx) > 30) {
+    keys['ArrowRight'] = dx > 0;
+    keys['ArrowLeft'] = dx < 0;
+    setTimeout(() => { keys['ArrowRight'] = false; keys['ArrowLeft'] = false; }, 300);
+  } else {
+    // Tap = jump
+    keys['Space'] = true;
+    setTimeout(() => keys['Space'] = false, 100);
+  }
+});
+ 
+// Init HUD
+updateHUD();
+</script>
+</body>
+</html>
+ 
